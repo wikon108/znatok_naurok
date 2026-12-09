@@ -218,7 +218,7 @@
   /* ---------- Telegram WebApp ---------- */
 
   var tg = safeCall(function () { return window.Telegram && window.Telegram.WebApp; }) || null;
-  var REQUIRE_TELEGRAM = false;
+  var REQUIRE_TELEGRAM = true;
 
   function haptic(kind, type) {
     safeCall(function () {
