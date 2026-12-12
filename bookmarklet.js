@@ -1,5 +1,17 @@
 (function () {
-  // ===== cfg  =====
+  // ===== CONFIG: SITES & THEMES =====
+  var BLUE_THEME = {
+    background: "#ffffff",
+    accentTop: "#2563eb",
+    badgeBg: "#1e3a8a",
+    badgeColor: "#ffffff",
+    inputBg: "#f8fafc",
+    inputBorder: "#cbd5e1",
+    inputColor: "#0f172a",
+    buttonBg: "#eff6ff",
+    buttonColor: "#1e40af",
+  };
+
   var SITES_CONFIG = [
     {
       domains: ["naurok.com.ua", "naurok.com", "naurok.ua"],
@@ -67,23 +79,11 @@
       multiSelector: ".v-test-questions-checkbox-block",
       typeInput: '.a-test-lab-inp input[type="text"]',
       accentFromCard: true,
-      theme: {
-        background: "#ffffff",
-        accentTop: "#2563eb",
-        badgeBg: "#1e3a8a",
-        badgeColor: "#ffffff",
-        inputBg: "#f8fafc",
-        inputBorder: "#cbd5e1",
-        inputColor: "#0f172a",
-        buttonBg: "#eff6ff",
-        buttonColor: "#1e40af",
-      },
+      theme: BLUE_THEME,
     },
     {
       domains: ["classtime.com"],
       container: "main, [role='main'], body",
-      shellForms: ["execution-settings-form"],
-      quietSubmitForms: ["execution-settings-form"],
       blockFullscreen: false,
       classtimeShellJoin: true,
       question: ".styles__textToSpeechText-ecc10d, [class*='textToSpeechText']",
@@ -91,21 +91,11 @@
       multiSelector: 'input[type="checkbox"]',
       typeInput: 'input[type="text"], textarea',
       accentFromCard: true,
-      theme: {
-        background: "#ffffff",
-        accentTop: "#2563eb",
-        badgeBg: "#1e3a8a",
-        badgeColor: "#ffffff",
-        inputBg: "#f8fafc",
-        inputBorder: "#cbd5e1",
-        inputColor: "#0f172a",
-        buttonBg: "#eff6ff",
-        buttonColor: "#1e40af",
-      },
+      theme: BLUE_THEME,
     },
   ];
 
-  // ===== msg =====
+  // ===== MESSAGES =====
   var MSG = {
     thinking: "Думаю...",
     thinkingAgain: "Снова думаю...",
@@ -132,14 +122,13 @@
       "Чтобы обновить страницу полностью (скрипт пропадёт), обновите её 2 раза подряд.\n\nЧтобы обновить тест и оставить скрипт рабочим, нажмите «Безопасно обновить».",
     reloadGuard: function (sec) {
       return (
-        "Обновите ещё раз, чтобы обновить полностью (скрипт пропадёт).\nНажмите здесь - другие варианты (" +
+        "Обновите ещё раз, чтобы обновить полностью (скрипт пропадёт).\nНажмите здесь — другие варианты (" +
         sec +
         "с)"
       );
     },
-    deferred: "Запрос ещё идёт.\nОтвет покажется при следующем двойном нажатии",
-    readyHint: "Ответ готов.\nНажмите дважды, чтобы показать",
-    tapDetails: "Нажмите - подробности",
+    requestRunning: "Запрос уже идёт.\nОтвет появится сам, подождите",
+    tapDetails: "Нажмите — подробности",
     reasonQuota: "квота/лимит",
     reasonKey: "ключ/доступ",
     reasonNetwork: "сеть/таймаут",
@@ -161,7 +150,7 @@
     btnReloadSafeAria: "Безопасное обновление",
   };
 
-  // ===== const =====
+  // ===== CONSTANTS: API =====
   var GEMINI_API_KEY = window.__BM_KEY || "";
 
   try { delete window.__BM_KEY; } catch (e) { window.__BM_KEY = undefined; }
@@ -177,6 +166,7 @@
     GEMINI_MODEL +
     ":generateContent";
 
+  // ===== CONSTANTS: DOM IDS, CLASSES, TIMINGS =====
   var ANSWER_CLASS = "bm-answer-outline";
   var LOADER_CLASS = "bm-spinner";
   var TOAST_ID = "__bm_toast__";
@@ -196,7 +186,7 @@
   var RUN_ID = String(Date.now()) + "_" + Math.random();
   var CLEANUP_KEY = "__bmCleanupFn";
 
-  // ===== state =====
+  // ===== STATE =====
   var panel = null;
   var boundTargets = [];
   var noteInput = null;
@@ -205,7 +195,7 @@
   var reloadCountdownTimer = null;
   var lastFsToastAt = 0;
 
-  // ===== untilki =====
+  // ===== UTILS =====
   var trackListener = function (target, type, fn, opts) {
     if (!target || !target.addEventListener) {
       return;
@@ -232,7 +222,7 @@
     });
   };
 
-  // ===== detect =====
+  // ===== SITE DETECTION =====
   var findConfig = function () {
     var host = window.location.hostname.toLowerCase();
     for (var i = 0; i < SITES_CONFIG.length; i++) {
@@ -253,7 +243,7 @@
     );
   };
 
-  // ===== tosti =====
+  // ===== TOAST & MODALS =====
   var removeToast = function () {
     var t = document.getElementById(TOAST_ID);
     if (t) {
@@ -422,7 +412,7 @@
     });
   };
 
-  // ===== f5 =====
+  // ===== RELOAD GUARD =====
   var stopReloadCountdown = function () {
     if (reloadCountdownTimer) {
       clearInterval(reloadCountdownTimer);
@@ -501,7 +491,7 @@
     handleReloadAttempt();
   };
 
-  // ===== fulskrin =====
+  // ===== FULLSCREEN BLOCKING =====
   var FS_REQUEST_NAMES = [
     "requestFullscreen",
     "webkitRequestFullscreen",
@@ -585,7 +575,7 @@
     showToast(MSG.fullscreenBlocked);
   };
 
-  // ===== pnl =====
+  // ===== NOTE PANEL =====
   var readNote = function () {
     try {
       return window.sessionStorage.getItem(NOTE_KEY) || "";
@@ -778,7 +768,7 @@
     }
   };
 
-  // ===== colors =====
+  // ===== COLORS & ANSWER MARKS =====
   var ACCENT_PALETTE = ["#ef4444", "#3b82f6", "#f59e0b", "#10b981", "#ec4899", "#14b8a6"];
 
   var parseRgb = function (c) {
@@ -901,7 +891,7 @@
     });
   };
 
-  // ===== img =====
+  // ===== MEDIA & IMAGES =====
   var DATA_URL_RE = /^data:([^;]+);base64,(.+)$/;
   var IMG_ATTEMPT_MS = 8000;
 
@@ -1097,7 +1087,7 @@
     });
   };
 
-  // ===== test: aigt =====
+  // ===== AIGT PAIRS =====
   var AIGT_PAIR_ATTR = "data-bm-aigt-pair";
   var AIGT_BADGE_CLASS = "bm-aigt-helper-label";
   var AIGT_UNLINK_CLASS = "bm-aigt-unlink-btn";
@@ -1193,7 +1183,7 @@
     }
   };
 
-  // ===== input =====
+  // ===== INPUT HELPERS =====
   var isContentEditableEl = function (el) {
     if (!el) {
       return false;
@@ -1383,7 +1373,7 @@
     }, 30);
   };
 
-  // ===== api =====
+  // ===== GEMINI API =====
   var resolveTopicText = function (rawTopic) {
     var t = (rawTopic || "").trim();
     if (t) {
@@ -1582,7 +1572,7 @@
           inputCount +
           '). Сопоставь каждому слоту соответствующее слово/значение по порядку (используя прикреплённое изображение листа) и верни JSON {"answers": ["ответ1", "ответ2", ...]}.'
         : isDetailedEssay
-          ? 'КРИТИЧНО: пиши ВСЁ решение и пояснения СТРОГО тем же языком, на котором написан сам текст вопроса (если вопрос на украинском - весь текст от начала до конца должен быть на украинском языке, без русского!). Это вопрос «Розгорнута відповідь». Напиши краткое, но понятное решение простым текстом без LaTeX-команд (без \\cdot, \\frac, \\sqrt, \\text и т.п.; умножение пиши через * или ·, дроби через /). Разбей шаги на отдельные строки через перенос строки (\\n) и в конце укажи итоговый ответ в нужных единицах. Верни JSON вида {"answers": ["строка 1\\nстрока 2\\nВідповідь: ..."]}.'
+          ? 'КРИТИЧНО: пиши ВСЁ решение и пояснения СТРОГО тем же языком, на котором написан сам текст вопроса (если вопрос на украинском — весь текст от начала до конца должен быть на украинском языке, без русского!). Это вопрос «Розгорнута відповідь». Напиши краткое, но понятное решение простым текстом без LaTeX-команд (без \\cdot, \\frac, \\sqrt, \\text и т.п.; умножение пиши через * или ·, дроби через /). Разбей шаги на отдельные строки через перенос строки (\\n) и в конце укажи итоговый ответ в нужных единицах. Верни JSON вида {"answers": ["строка 1\\nстрока 2\\nВідповідь: ..."]}.'
           : 'Это вопрос с вводом ответа текстом. Верни краткий точный ответ в виде JSON {"answers": ["..."]}.';
     var buildPrompt = function (items) {
       var langHint = /[іїєґ]/i.test(String(questionText || ""))
@@ -1682,12 +1672,12 @@
           (hasInputs
             ? "Текстовые поля ввода (индексы 0.." +
               maxInputIdx +
-              "): сопоставь каждое поле с его местом на картинке и впиши точный короткий ответ в value в нужной форме/единицах (если в скобках дан глагол или подсказка - учитывай правило и время/согласование). "
+              "): сопоставь каждое поле с его местом на картинке и впиши точный короткий ответ в value в нужной форме/единицах (если в скобках дан глагол или подсказка — учитывай правило и время/согласование). "
             : "") +
           'Верни ТОЛЬКО JSON вида {"picks": [{"index": 1, "label": "..."}], "inputs": [{"index": 0, "value": "..."}]}.'
         : isMulti
-          ? 'Здесь НЕСКОЛЬКО правильных вариантов. Верни JSON вида {"indexes": [N1, N2]}, где N1, N2 - номера всех правильных вариантов.'
-          : 'Здесь ОДИН правильный вариант. Верни JSON вида {"indexes": [N]}, где N - номер правильного варианта.';
+          ? 'Здесь НЕСКОЛЬКО правильных вариантов. Верни JSON вида {"indexes": [N1, N2]}, где N1, N2 — номера всех правильных вариантов.'
+          : 'Здесь ОДИН правильный вариант. Верни JSON вида {"indexes": [N]}, где N — номер правильного варианта.';
     var buildPrompt = function (items) {
       var body =
         buildTopicPart(topicText) +
@@ -1758,7 +1748,7 @@
     );
   };
 
-  // ===== voprosi =====
+  // ===== QUESTIONS & ANSWERS =====
   var findQuestion = function (e) {
     var t = e.target;
     if (!t || !t.closest) {
@@ -1794,7 +1784,7 @@
     return count > 0;
   };
 
-  // ===== binding =====
+  // ===== DOCUMENT BINDING =====
   var resetDocBound = function (doc) {
     try {
       delete doc.__bmDocBound;
@@ -2193,8 +2183,7 @@
 
     var runRequest = function (q, st, toastText, ask, onResult) {
       var sig = st.sig;
-      var req = { deferred: false };
-      pendingReqs[sig] = req;
+      pendingReqs[sig] = true;
       var done = false;
       var timer = null;
       var loaderEl = null;
@@ -2231,7 +2220,7 @@
               return;
             }
             finish();
-            onResult(result, resolveCurrent(q, sig), req.deferred);
+            onResult(result, resolveCurrent(q, sig));
           },
           function (errMsg, reason) {
             if (done) {
@@ -2271,7 +2260,7 @@
             isDetailedEssay
           );
         },
-        function (ansList, cur, deferred) {
+        function (ansList, cur) {
           var hasAny = ansList.some(function (x) {
             return !!x;
           });
@@ -2334,7 +2323,7 @@
             st.inputsText
           );
         },
-        function (resultList, cur, deferred) {
+        function (resultList, cur) {
           if (st.isMatching) {
             var rawList = Array.isArray(resultList)
               ? resultList
@@ -2373,10 +2362,6 @@
             var pairEntry = { type: "choice", pairs: validPairs, shown: false };
             answerCache[st.sig] = pairEntry;
             if (!cur) {
-              return;
-            }
-            if (deferred) {
-              showToast(MSG.readyHint);
               return;
             }
             showChoice(cur.st, pairEntry);
@@ -2710,7 +2695,7 @@
                             (currentNoteText().trim() ? " | " : "") +
                             "Поля с индексами [" +
                             wrongInputIndexes.join(", ") +
-                            "] были отмечены как неверные - дай для них исправленные точные формы.";
+                            "] были отмечены как неверные — дай для них исправленные точные формы.";
                           askGemini(
                             hintNote,
                             st.qText,
@@ -2830,10 +2815,8 @@
         return;
       }
 
-      var pending = pendingReqs[st.sig];
-      if (pending) {
-        pending.deferred = true;
-        showToast(MSG.deferred);
+      if (pendingReqs[st.sig]) {
+        showToast(MSG.requestRunning);
         return;
       }
 
@@ -2950,7 +2933,7 @@
     );
   };
 
-  // ===== shell =====
+  // ===== NAVIGATION SHELL =====
   function installNavigationShell(onDocumentReady, onFrameBlocked, onEarlyWindow) {
     if (typeof window === "undefined" || typeof document === "undefined") {
       return null;
@@ -2984,9 +2967,48 @@
     var savedOverflow = null;
     var savedTargets = [];
     var lastUrl = "";
+    var restoreHooks = null;
     var shell = {};
 
+    var sameOrigin = function (href) {
+      try {
+        return new URL(String(href), location.href).origin === location.origin;
+      } catch (err) {
+        return false;
+      }
+    };
+
+    var hookFrameDoc = function (doc, win) {
+      if (!config || !config.classtimeShellJoin || !doc || !win || doc.__bmShellHook) {
+        return;
+      }
+      try {
+        doc.__bmShellHook = true;
+        doc.addEventListener(
+          "click",
+          function (e) {
+            var a = closestLink(e && e.target);
+            if (a && BLANK_RE.test(a.getAttribute("target") || "") && sameOrigin(a.href)) {
+              a.setAttribute("target", "_self");
+            }
+          },
+          true
+        );
+        var openFn = win.open;
+        win.open = function (url) {
+          if (url && sameOrigin(url)) {
+            win.location.href = String(url);
+            return win;
+          }
+          return openFn.apply(win, arguments);
+        };
+      } catch (err) {
+        return;
+      }
+    };
+
     var callReady = function (doc, win) {
+      hookFrameDoc(doc, win);
       try {
         if (typeof cbReady === "function" && doc && win) {
           cbReady(doc, win);
@@ -3131,12 +3153,18 @@
       if (!f || f.nodeName !== "FORM") {
         return;
       }
-      var isCtForm =
+      var isCtForm = !!(
         config &&
         config.classtimeShellJoin &&
         f.closest &&
-        f.closest('[data-testid="student-auth-paper"]');
-      if (!isCtForm && f.id && formIds.indexOf(f.id) === -1) {
+        f.closest('[data-testid="student-auth-paper"]')
+      );
+      if (config && config.classtimeShellJoin) {
+        if (!isCtForm) {
+          return;
+        }
+        armed = true;
+      } else if (f.id && formIds.indexOf(f.id) === -1) {
         return;
       }
       reloadArmedUntil = Date.now() + 5000;
@@ -3179,7 +3207,6 @@
     var onParentClick = function (e) {
       if (isClasstimeJoinTrigger(e && e.target)) {
         armed = true;
-        showFrame();
         return;
       }
       var a = closestLink(e && e.target);
@@ -3208,6 +3235,10 @@
       savedTargets = [];
       document.removeEventListener("submit", onParentSubmit, true);
       document.removeEventListener("click", onParentClick, true);
+      if (restoreHooks) {
+        restoreHooks();
+        restoreHooks = null;
+      }
       if (earlyTimer) {
         clearInterval(earlyTimer);
         earlyTimer = null;
@@ -3265,32 +3296,55 @@
     document.addEventListener("click", onParentClick, true);
     if (config && config.classtimeShellJoin) {
       var joinHref = location.href;
-      var origPush = window.history.pushState;
-      var origReplace = window.history.replaceState;
+      var hist = window.history;
+      var origPush = hist.pushState;
+      var origReplace = hist.replaceState;
+      var origOpen = window.open;
       var routeHistory = function (origFn, args) {
         var url = args && args[2];
-        if (armed && url && frame && frame.contentWindow) {
+        if (armed && url && frame) {
           try {
             var resolved = new URL(String(url), location.href).href;
-            if (!frame.src || frame.src === "about:blank") {
-              frame.src = joinHref;
+            if (resolved !== joinHref && sameOrigin(resolved)) {
+              var info = inspectFrame();
+              if (!info.ok || info.href !== resolved) {
+                frame.src = resolved;
+              }
+              showFrame();
+              origReplace.call(hist, args[0], args[1], joinHref);
+              return;
             }
-            frame.contentWindow.history[origFn === origPush ? "pushState" : "replaceState"](
-              args[0],
-              args[1],
-              resolved
-            );
-            origReplace.call(window.history, args[0], args[1], joinHref);
-            return;
           } catch (err) {}
         }
-        return origFn.apply(this, args);
+        return origFn.apply(hist, args);
       };
-      window.history.pushState = function () {
+      var wrapPush = function () {
         return routeHistory(origPush, arguments);
       };
-      window.history.replaceState = function () {
+      var wrapReplace = function () {
         return routeHistory(origReplace, arguments);
+      };
+      var wrapOpen = function (url) {
+        if (armed && url && sameOrigin(url)) {
+          return navigateFrame(url, document);
+        }
+        return origOpen.apply(window, arguments);
+      };
+      hist.pushState = wrapPush;
+      hist.replaceState = wrapReplace;
+      window.open = wrapOpen;
+      restoreHooks = function () {
+        try {
+          if (hist.pushState === wrapPush) {
+            delete hist.pushState;
+          }
+          if (hist.replaceState === wrapReplace) {
+            delete hist.replaceState;
+          }
+          if (window.open === wrapOpen) {
+            window.open = origOpen;
+          }
+        } catch (err) {}
       };
     }
 
@@ -3309,6 +3363,7 @@
           return;
         }
         d.__bmEarlyFn = cbEarly;
+        hookFrameDoc(d, w);
         if (typeof cbEarly === "function") {
           cbEarly(d, w);
         }
@@ -3350,7 +3405,7 @@
     return shell;
   }
 
-  // ===== handlers =====
+  // ===== PAGE LIFECYCLE HANDLERS =====
   var onBeforeUnload = function (e) {
     var text = currentNoteText();
     writeNote("");
@@ -3371,7 +3426,7 @@
     writeNote("");
   };
 
-  // ===== init =====
+  // ===== INIT =====
   if (typeof window[CLEANUP_KEY] === "function") {
     try {
       window[CLEANUP_KEY]();

@@ -1,0 +1,7 @@
+Шаг 1. Откройте <https://aistudio.google.com/api-keys | https://aistudio.google.com/api-keys> и войдите в Google.
+
+Шаг 2. Нажмите <Create API key>.
+PATH/1.png
+
+Шаг 3. Скопируйте ключ и вставьте его в поле на главной странице.
+PATH/2.png
